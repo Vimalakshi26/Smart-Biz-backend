@@ -1,7 +1,7 @@
-
 package smartbiz.product.entity;
 
 import java.math.BigDecimal;
+import smartbiz.category.entity.Category;
 
 import jakarta.persistence.*;
 
@@ -30,22 +30,26 @@ public class Product {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
-    @Column(name = "stock_quantity", nullable = false)
-    private Integer stockQuantity;
+    @Column(name = "reorder_level", nullable = false)
+    private Integer reorderLevel = 0;
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
 
     public Product() {
     }
 
     public Product(String name, String sku, String description,
-                   BigDecimal price, Integer stockQuantity) {
+                   BigDecimal price, Integer reorderLevel) {
         this.name = name;
         this.sku = sku;
         this.description = description;
         this.price = price;
-        this.stockQuantity = stockQuantity;
+        this.reorderLevel = (reorderLevel == null) ? 0 : reorderLevel;
         this.active = true;
     }
 
@@ -89,12 +93,12 @@ public class Product {
         this.price = price;
     }
 
-    public Integer getStockQuantity() {
-        return stockQuantity;
+    public Integer getReorderLevel() {
+        return reorderLevel;
     }
 
-    public void setStockQuantity(Integer stockQuantity) {
-        this.stockQuantity = stockQuantity;
+    public void setReorderLevel(Integer reorderLevel) {
+        this.reorderLevel = (reorderLevel == null) ? 0 : reorderLevel;
     }
 
     public boolean isActive() {
@@ -103,5 +107,12 @@ public class Product {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public Category getCategory() {
+        return category; 
+    }
+    public void setCategory(Category category) { 
+        this.category = category; 
     }
 }

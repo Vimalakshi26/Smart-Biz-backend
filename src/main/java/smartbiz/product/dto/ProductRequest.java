@@ -1,4 +1,3 @@
-
 package smartbiz.product.dto;
 
 import java.math.BigDecimal;
@@ -29,9 +28,11 @@ public class ProductRequest {
             message = "Price must have at most 10 integer digits and 2 decimal places")
     private BigDecimal price;
 
-    @NotNull(message = "Stock quantity is required")
-    @PositiveOrZero(message = "Stock quantity cannot be negative")
-    private Integer stockQuantity;
+    @PositiveOrZero(message = "Reorder level cannot be negative")
+    private Integer reorderLevel;
+
+    // Optional for now so existing products keep working
+    private Long categoryId;
 
     public ProductRequest() {
     }
@@ -68,11 +69,19 @@ public class ProductRequest {
         this.price = price;
     }
 
-    public Integer getStockQuantity() {
-        return stockQuantity;
+    public Integer getReorderLevel() {
+        return reorderLevel;
     }
 
-    public void setStockQuantity(Integer stockQuantity) {
-        this.stockQuantity = stockQuantity;
+    public void setReorderLevel(Integer reorderLevel) {
+        this.reorderLevel = reorderLevel;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 }

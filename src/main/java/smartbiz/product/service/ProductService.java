@@ -9,7 +9,7 @@ public interface ProductService {
 
     ProductResponse createProduct(ProductRequest request);
 
-    List<ProductResponse> getAllProducts();
+    List<ProductResponse> getAllProducts(Long categoryId);
 
     ProductResponse getProductById(Long id);
 

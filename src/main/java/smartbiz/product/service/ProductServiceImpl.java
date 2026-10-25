@@ -1,4 +1,3 @@
-
 package smartbiz.product.service;
 
 import java.util.List;
@@ -6,6 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import smartbiz.category.entity.Category;
+import smartbiz.category.exception.CategoryNotFoundException;
+import smartbiz.category.repository.CategoryRepository;
 import smartbiz.product.dto.ProductRequest;
 import smartbiz.product.dto.ProductResponse;
 import smartbiz.product.entity.Product;
@@ -18,9 +20,12 @@ import smartbiz.product.repository.ProductRepository;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository) {
+    public ProductServiceImpl(ProductRepository productRepository,
+                              CategoryRepository categoryRepository) {
         this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
     }
 
     @Override
@@ -37,7 +42,10 @@ public class ProductServiceImpl implements ProductService {
                 normalizedSku,
                 request.getDescription(),
                 request.getPrice(),
-                request.getStockQuantity());
+                request.getReorderLevel());
+
+        product.setCategory(resolveCategory(request.getCategoryId()));
+
         Product savedProduct = productRepository.save(product);
 
         return ProductResponse.fromEntity(savedProduct);
@@ -45,10 +53,13 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProducts() {
+    public List<ProductResponse> getAllProducts(Long categoryId) {
 
-        return productRepository.findAll()
-                .stream()
+        List<Product> products = (categoryId == null)
+                ? productRepository.findByActiveTrue()
+                : productRepository.findByCategoryIdAndActiveTrue(categoryId);
+
+        return products.stream()
                 .map(ProductResponse::fromEntity)
                 .toList();
     }
@@ -79,7 +90,8 @@ public class ProductServiceImpl implements ProductService {
         product.setSku(updatedSku);
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
+        product.setReorderLevel(request.getReorderLevel());
+        product.setCategory(resolveCategory(request.getCategoryId()));
 
         Product updatedProduct = productRepository.save(product);
 
@@ -92,6 +104,17 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
 
-        productRepository.delete(product);
+        product.setActive(false);
+        productRepository.save(product);
+    }
+
+    private Category resolveCategory(Long categoryId) {
+
+        if (categoryId == null) {
+            return null;
+        }
+
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new CategoryNotFoundException(categoryId));
     }
 }

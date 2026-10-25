@@ -1,4 +1,3 @@
-
 package smartbiz.product.exception;
 
 public class DuplicateSkuException extends RuntimeException {

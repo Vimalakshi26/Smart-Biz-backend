@@ -1,4 +1,3 @@
-
 package smartbiz.product.dto;
 
 import java.math.BigDecimal;
@@ -12,8 +11,10 @@ public class ProductResponse {
     private String sku;
     private String description;
     private BigDecimal price;
-    private Integer stockQuantity;
+    private Integer reorderLevel;
     private boolean active;
+    private Long categoryId;
+    private String categoryName;
 
     public ProductResponse() {
     }
@@ -26,8 +27,13 @@ public class ProductResponse {
         response.setSku(product.getSku());
         response.setDescription(product.getDescription());
         response.setPrice(product.getPrice());
-        response.setStockQuantity(product.getStockQuantity());
+        response.setReorderLevel(product.getReorderLevel());
         response.setActive(product.isActive());
+
+        if (product.getCategory() != null) {
+            response.setCategoryId(product.getCategory().getId());
+            response.setCategoryName(product.getCategory().getName());
+        }
 
         return response;
     }
@@ -72,12 +78,12 @@ public class ProductResponse {
         this.price = price;
     }
 
-    public Integer getStockQuantity() {
-        return stockQuantity;
+    public Integer getReorderLevel() {
+        return reorderLevel;
     }
 
-    public void setStockQuantity(Integer stockQuantity) {
-        this.stockQuantity = stockQuantity;
+    public void setReorderLevel(Integer reorderLevel) {
+        this.reorderLevel = reorderLevel;
     }
 
     public boolean isActive() {
@@ -86,5 +92,21 @@ public class ProductResponse {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 }
