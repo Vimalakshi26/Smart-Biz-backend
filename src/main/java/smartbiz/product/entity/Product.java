@@ -40,6 +40,9 @@ public class Product {
     @JoinColumn(name = "category_id")
     private Category category;
 
+    @Column(name = "tax_percent", nullable = false, precision = 5, scale = 2)
+    private BigDecimal taxPercent = BigDecimal.ZERO;
+
     public Product() {
     }
 
@@ -114,5 +117,11 @@ public class Product {
     }
     public void setCategory(Category category) { 
         this.category = category; 
+    }
+    public BigDecimal getTaxPercent() {
+        return taxPercent;
+    }
+    public void setTaxPercent(BigDecimal taxPercent) {
+        this.taxPercent = (taxPercent == null) ? BigDecimal.ZERO : taxPercent;
     }
 }

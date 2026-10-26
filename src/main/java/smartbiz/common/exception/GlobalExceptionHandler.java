@@ -15,12 +15,19 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import smartbiz.product.exception.ProductNotFoundException;
+import smartbiz.purchase.exception.InvalidPurchaseStateException;
+import smartbiz.purchase.exception.PurchaseNotFoundException;
+import smartbiz.sales.exception.InvalidSaleStateException;
+import smartbiz.sales.exception.SaleNotFoundException;
 import smartbiz.supplier.exception.DuplicateSupplierException;
 import smartbiz.supplier.exception.SupplierNotFoundException;
 import smartbiz.product.exception.DuplicateSkuException;
 
 import smartbiz.customer.exception.CustomerNotFoundException;
 import smartbiz.inventory.exception.InsufficientStockException;
+import smartbiz.invoice.exception.DuplicateInvoiceException;
+import smartbiz.invoice.exception.InvalidInvoiceStateException;
+import smartbiz.invoice.exception.InvoiceNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -135,9 +142,44 @@ public class GlobalExceptionHandler {
         public ResponseEntity<String> handleSupplierNotFound(SupplierNotFoundException ex) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
         }
-        
+
         @ExceptionHandler(DuplicateSupplierException.class)
         public ResponseEntity<String> handleDuplicateSupplier(DuplicateSupplierException ex) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+        }
+
+        @ExceptionHandler(PurchaseNotFoundException.class)
+        public ResponseEntity<String> handlePurchaseNotFound(PurchaseNotFoundException ex) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        }
+
+        @ExceptionHandler(InvalidPurchaseStateException.class)
+        public ResponseEntity<String> handleInvalidPurchaseState(InvalidPurchaseStateException ex) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+        }
+
+        @ExceptionHandler(SaleNotFoundException.class)
+        public ResponseEntity<String> handleSaleNotFound(SaleNotFoundException ex) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        }
+
+        @ExceptionHandler(InvalidSaleStateException.class)
+        public ResponseEntity<String> handleInvalidSaleState(InvalidSaleStateException ex) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+        }
+
+        @ExceptionHandler(InvoiceNotFoundException.class)
+        public ResponseEntity<String> handleInvoiceNotFound(InvoiceNotFoundException ex) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        }
+
+        @ExceptionHandler(DuplicateInvoiceException.class)
+        public ResponseEntity<String> handleDuplicateInvoice(DuplicateInvoiceException ex) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+        }
+
+        @ExceptionHandler(InvalidInvoiceStateException.class)
+        public ResponseEntity<String> handleInvalidInvoiceState(InvalidInvoiceStateException ex) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
         }
 }
