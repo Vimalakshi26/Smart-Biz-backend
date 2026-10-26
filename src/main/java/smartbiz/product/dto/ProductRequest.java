@@ -2,6 +2,7 @@ package smartbiz.product.dto;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -33,6 +34,12 @@ public class ProductRequest {
 
     // Optional for now so existing products keep working
     private Long categoryId;
+
+    @DecimalMin(value = "0.00", message = "Tax percent cannot be negative")
+    @DecimalMax(value = "100.00", message = "Tax percent cannot exceed 100")
+    @Digits(integer = 3, fraction = 2,
+            message = "Tax percent must have at most 3 integer digits and 2 decimal places")
+    private BigDecimal taxPercent; 
 
     public ProductRequest() {
     }
@@ -83,5 +90,13 @@ public class ProductRequest {
 
     public void setCategoryId(Long categoryId) {
         this.categoryId = categoryId;
+    }
+
+    public BigDecimal getTaxPercent() {
+        return taxPercent;
+    }
+
+    public void setTaxPercent(BigDecimal taxPercent) {
+        this.taxPercent = taxPercent;
     }
 }

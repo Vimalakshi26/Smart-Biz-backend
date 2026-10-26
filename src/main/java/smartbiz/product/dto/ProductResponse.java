@@ -15,6 +15,7 @@ public class ProductResponse {
     private boolean active;
     private Long categoryId;
     private String categoryName;
+    private BigDecimal taxPercent;
 
     public ProductResponse() {
     }
@@ -29,6 +30,7 @@ public class ProductResponse {
         response.setPrice(product.getPrice());
         response.setReorderLevel(product.getReorderLevel());
         response.setActive(product.isActive());
+        response.setTaxPercent(product.getTaxPercent());
 
         if (product.getCategory() != null) {
             response.setCategoryId(product.getCategory().getId());
@@ -108,5 +110,13 @@ public class ProductResponse {
 
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
+    }
+
+    public BigDecimal getTaxPercent() {
+        return taxPercent;
+    }
+
+    public void setTaxPercent(BigDecimal taxPercent) {
+        this.taxPercent = taxPercent;
     }
 }

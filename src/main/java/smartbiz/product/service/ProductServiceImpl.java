@@ -45,6 +45,7 @@ public class ProductServiceImpl implements ProductService {
                 request.getReorderLevel());
 
         product.setCategory(resolveCategory(request.getCategoryId()));
+        product.setTaxPercent(request.getTaxPercent());
 
         Product savedProduct = productRepository.save(product);
 
@@ -92,6 +93,7 @@ public class ProductServiceImpl implements ProductService {
         product.setPrice(request.getPrice());
         product.setReorderLevel(request.getReorderLevel());
         product.setCategory(resolveCategory(request.getCategoryId()));
+        product.setTaxPercent(request.getTaxPercent());
 
         Product updatedProduct = productRepository.save(product);
 
