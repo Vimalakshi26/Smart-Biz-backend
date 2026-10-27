@@ -1,4 +1,3 @@
-
 package smartbiz.customer.controller;
 
 import org.springframework.data.domain.Page;
@@ -37,7 +36,8 @@ public class CustomerController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "id") String sortBy,
-            @RequestParam(defaultValue = "asc") String direction) {
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(defaultValue = "false") boolean includeInactive) {
 
         if (page < 0) {
             throw new IllegalArgumentException(
@@ -62,7 +62,7 @@ public class CustomerController {
 
         return ResponseEntity.ok(
                 customerService.getAllCustomers(
-                        page, size, search, sortBy, direction)
+                        page, size, search, sortBy, direction, includeInactive)
         );
     }
 
@@ -84,11 +84,18 @@ public class CustomerController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCustomer(
+    public ResponseEntity<Void> deactivateCustomer(
             @PathVariable Long id) {
 
-        customerService.deleteCustomer(id);
+        customerService.deactivateCustomer(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<CustomerResponse> activateCustomer(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(customerService.activateCustomer(id));
     }
 }

@@ -3,7 +3,12 @@ package smartbiz.customer.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "customers")
+@Table(
+    name = "customers",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_customers_phone", columnNames = "phone")
+    }
+)
 public class Customer {
 
     @Id
@@ -16,11 +21,14 @@ public class Customer {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(length = 15)
+    @Column(nullable = false, length = 15)
     private String phone;
 
     @Column(length = 255)
     private String address;
+
+    @Column(nullable = false)
+    private boolean active = true;
 
     public Customer() {
     }
@@ -31,6 +39,7 @@ public class Customer {
         this.email = email;
         this.phone = phone;
         this.address = address;
+        this.active = true;
     }
 
     public Long getId() {
@@ -53,6 +62,10 @@ public class Customer {
         return address;
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -71,5 +84,9 @@ public class Customer {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

@@ -2,6 +2,7 @@ package smartbiz.customer.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class CustomerRequest {
@@ -11,11 +12,13 @@ public class CustomerRequest {
     private String name;
 
     @NotBlank(message = "Email is required")
-    @Email(message = "Enter a valid email address")
+    @Email(regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$",
+           message = "Enter a valid email address")
     @Size(max = 150, message = "Email cannot exceed 150 characters")
     private String email;
 
-    @Size(max = 15, message = "Phone cannot exceed 15 characters")
+    @NotBlank(message = "Phone is required")
+    @Pattern(regexp = "^[0-9]{10}$", message = "Phone must be a 10-digit number")
     private String phone;
 
     @Size(max = 255, message = "Address cannot exceed 255 characters")

@@ -66,6 +66,9 @@ public class SaleServiceImpl implements SaleService {
         Customer customer = customerRepository.findById(request.getCustomerId())
                 .orElseThrow(() -> new CustomerNotFoundException(request.getCustomerId()));
 
+        if (!customer.isActive()) {
+            throw new IllegalArgumentException("Customer is inactive");
+        }
         List<Long> productIds = request.getItems().stream()
                 .map(SaleItemRequest::getProductId)
                 .toList();
@@ -99,8 +102,9 @@ public class SaleServiceImpl implements SaleService {
             }
 
             SalesItem item = new SalesItem(
-                    product, itemRequest.getQuantity(), product.getPrice(), product.getTaxPercent());
-
+                    product, itemRequest.getQuantity(), product.getPrice(),
+                    product.getTaxPercent(), product.getCostPrice());
+                    
             order.addItem(item);
             subtotal = subtotal.add(item.getLineSubtotal());
             tax = tax.add(item.getLineTax());

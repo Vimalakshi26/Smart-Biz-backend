@@ -1,6 +1,9 @@
-
 package smartbiz.customer.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -8,11 +11,8 @@ import smartbiz.customer.dto.CustomerRequest;
 import smartbiz.customer.dto.CustomerResponse;
 import smartbiz.customer.entity.Customer;
 import smartbiz.customer.exception.CustomerNotFoundException;
+import smartbiz.customer.exception.DuplicateCustomerException;
 import smartbiz.customer.repository.CustomerRepository;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 @Service
 @Transactional
@@ -27,20 +27,24 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public CustomerResponse createCustomer(CustomerRequest request) {
 
-        if (customerRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException(
-                    "A customer with this email already exists");
+        String email = request.getEmail().trim().toLowerCase();
+        String phone = request.getPhone().trim();
+
+        if (customerRepository.existsByEmailIgnoreCase(email)) {
+            throw new DuplicateCustomerException("email", email);
+        }
+
+        if (customerRepository.existsByPhone(phone)) {
+            throw new DuplicateCustomerException("phone", phone);
         }
 
         Customer customer = new Customer(
-                request.getName(),
-                request.getEmail(),
-                request.getPhone(),
-                request.getAddress());
+                request.getName().trim(),
+                email,
+                phone,
+                blankToNull(request.getAddress()));
 
-        Customer savedCustomer = customerRepository.save(customer);
-
-        return CustomerResponse.from(savedCustomer);
+        return CustomerResponse.from(customerRepository.save(customer));
     }
 
     @Override
@@ -50,7 +54,8 @@ public class CustomerServiceImpl implements CustomerService {
             int size,
             String search,
             String sortBy,
-            String direction) {
+            String direction,
+            boolean includeInactive) {
 
         Sort sort = direction.equalsIgnoreCase("desc")
                 ? Sort.by(sortBy).descending()
@@ -58,63 +63,68 @@ public class CustomerServiceImpl implements CustomerService {
 
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        Page<Customer> customers;
-
-        if (search == null || search.isBlank()) {
-            customers = customerRepository.findAll(pageable);
-        } else {
-            customers = customerRepository
-                    .findByNameContainingIgnoreCase(search, pageable);
-        }
-
-        return customers.map(CustomerResponse::from);
+        return customerRepository
+                .search(blankToNull(search), includeInactive, pageable)
+                .map(CustomerResponse::from);
     }
 
     @Override
     @Transactional(readOnly = true)
     public CustomerResponse getCustomerById(Long id) {
 
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new CustomerNotFoundException(
-                        "Customer not found with ID: " + id));
-
-        return CustomerResponse.from(customer);
+        return CustomerResponse.from(findOrThrow(id));
     }
 
     @Override
     public CustomerResponse updateCustomer(
             Long id, CustomerRequest request) {
 
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new CustomerNotFoundException(
-                        "Customer not found with ID: " + id));
+        Customer customer = findOrThrow(id);
 
-        boolean emailUsedByAnotherCustomer = customerRepository.findByEmail(request.getEmail())
-                .filter(existing -> !existing.getId().equals(id))
-                .isPresent();
+        String email = request.getEmail().trim().toLowerCase();
+        String phone = request.getPhone().trim();
 
-        if (emailUsedByAnotherCustomer) {
-            throw new IllegalArgumentException(
-                    "A customer with this email already exists");
+        if (customerRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
+            throw new DuplicateCustomerException("email", email);
         }
 
-        customer.setName(request.getName());
-        customer.setEmail(request.getEmail());
-        customer.setPhone(request.getPhone());
-        customer.setAddress(request.getAddress());
+        if (customerRepository.existsByPhoneAndIdNot(phone, id)) {
+            throw new DuplicateCustomerException("phone", phone);
+        }
 
-        Customer updatedCustomer = customerRepository.save(customer);
+        customer.setName(request.getName().trim());
+        customer.setEmail(email);
+        customer.setPhone(phone);
+        customer.setAddress(blankToNull(request.getAddress()));
 
-        return CustomerResponse.from(updatedCustomer);
+        return CustomerResponse.from(customerRepository.save(customer));
     }
 
     @Override
-    public void deleteCustomer(Long id) {
+    public void deactivateCustomer(Long id) {
 
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new CustomerNotFoundException(
-                        "Customer not found with ID: " + id));
+        Customer customer = findOrThrow(id);
 
-        customerRepository.delete(customer);
+        customer.setActive(false);
+        customerRepository.save(customer);
+    }
+
+    @Override
+    public CustomerResponse activateCustomer(Long id) {
+
+        Customer customer = findOrThrow(id);
+
+        customer.setActive(true);
+
+        return CustomerResponse.from(customerRepository.save(customer));
+    }
+
+    private Customer findOrThrow(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new CustomerNotFoundException(id));
+    }
+
+    private String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 }
