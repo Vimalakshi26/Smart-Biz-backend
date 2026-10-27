@@ -1,7 +1,8 @@
 package smartbiz.product.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,40 +47,41 @@ public class ProductServiceImpl implements ProductService {
 
         product.setCategory(resolveCategory(request.getCategoryId()));
         product.setTaxPercent(request.getTaxPercent());
+        product.setCostPrice(request.getCostPrice());
+        product.setUnit(request.getUnit());
 
-        Product savedProduct = productRepository.save(product);
-
-        return ProductResponse.fromEntity(savedProduct);
+        return ProductResponse.fromEntity(productRepository.save(product));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProducts(Long categoryId) {
+    public Page<ProductResponse> getAllProducts(int page, int size, String search, Long categoryId,
+                                                String sortBy, String direction,
+                                                boolean includeInactive) {
 
-        List<Product> products = (categoryId == null)
-                ? productRepository.findByActiveTrue()
-                : productRepository.findByCategoryIdAndActiveTrue(categoryId);
+        String term = (search == null || search.isBlank()) ? null : search.trim();
 
-        return products.stream()
-                .map(ProductResponse::fromEntity)
-                .toList();
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        PageRequest pageable = PageRequest.of(page, size, sort);
+
+        return productRepository.search(term, categoryId, includeInactive, pageable)
+                .map(ProductResponse::fromEntity);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ProductResponse getProductById(Long id) {
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
-
-        return ProductResponse.fromEntity(product);
+        return ProductResponse.fromEntity(findOrThrow(id));
     }
 
     @Override
     public ProductResponse updateProduct(Long id, ProductRequest request) {
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+        Product product = findOrThrow(id);
 
         String updatedSku = request.getSku().trim();
 
@@ -91,23 +93,46 @@ public class ProductServiceImpl implements ProductService {
         product.setSku(updatedSku);
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
-        product.setReorderLevel(request.getReorderLevel());
         product.setCategory(resolveCategory(request.getCategoryId()));
-        product.setTaxPercent(request.getTaxPercent());
 
-        Product updatedProduct = productRepository.save(product);
+        if (request.getReorderLevel() != null) {
+            product.setReorderLevel(request.getReorderLevel());
+        }
+        if (request.getTaxPercent() != null) {
+            product.setTaxPercent(request.getTaxPercent());
+        }
+        if (request.getCostPrice() != null) {
+            product.setCostPrice(request.getCostPrice());
+        }
+        if (request.getUnit() != null && !request.getUnit().isBlank()) {
+            product.setUnit(request.getUnit());
+        }
 
-        return ProductResponse.fromEntity(updatedProduct);
+        return ProductResponse.fromEntity(productRepository.save(product));
     }
 
     @Override
     public void deleteProduct(Long id) {
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException(id));
+        Product product = findOrThrow(id);
 
         product.setActive(false);
         productRepository.save(product);
+    }
+
+    @Override
+    public ProductResponse activateProduct(Long id) {
+
+        Product product = findOrThrow(id);
+
+        product.setActive(true);
+
+        return ProductResponse.fromEntity(productRepository.save(product));
+    }
+
+    private Product findOrThrow(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     private Category resolveCategory(Long categoryId) {

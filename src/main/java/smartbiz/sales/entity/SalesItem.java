@@ -33,14 +33,19 @@ public class SalesItem {
     @Column(name = "tax_percent", nullable = false, precision = 5, scale = 2)
     private BigDecimal taxPercent;
 
+    @Column(name = "cost_price", nullable = false, precision = 12, scale = 2)
+    private BigDecimal costPrice = BigDecimal.ZERO;
+
     public SalesItem() {
     }
 
-    public SalesItem(Product product, Integer quantity, BigDecimal unitPrice, BigDecimal taxPercent) {
+    public SalesItem(Product product, Integer quantity, BigDecimal unitPrice,
+                     BigDecimal taxPercent, BigDecimal costPrice) {
         this.product = product;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.taxPercent = (taxPercent == null) ? BigDecimal.ZERO : taxPercent;
+        this.costPrice = (costPrice == null) ? BigDecimal.ZERO : costPrice;
     }
 
     public BigDecimal getLineSubtotal() {
@@ -99,5 +104,13 @@ public class SalesItem {
 
     public void setTaxPercent(BigDecimal taxPercent) {
         this.taxPercent = taxPercent;
+    }
+
+    public BigDecimal getCostPrice() {
+        return costPrice;
+    }
+
+    public void setCostPrice(BigDecimal costPrice) {
+        this.costPrice = costPrice;
     }
 }

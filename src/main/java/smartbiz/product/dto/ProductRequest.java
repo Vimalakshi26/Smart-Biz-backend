@@ -41,6 +41,14 @@ public class ProductRequest {
             message = "Tax percent must have at most 3 integer digits and 2 decimal places")
     private BigDecimal taxPercent; 
 
+    @DecimalMin(value = "0.00", message = "Cost price cannot be negative")
+    @Digits(integer = 10, fraction = 2,
+            message = "Cost price must have at most 10 integer digits and 2 decimal places")
+    private BigDecimal costPrice;
+
+    @Size(max = 20, message = "Unit cannot exceed 20 characters")
+    private String unit;
+
     public ProductRequest() {
     }
 
@@ -98,5 +106,21 @@ public class ProductRequest {
 
     public void setTaxPercent(BigDecimal taxPercent) {
         this.taxPercent = taxPercent;
+    }
+
+    public BigDecimal getCostPrice() {
+        return costPrice;
+    }
+
+    public void setCostPrice(BigDecimal costPrice) {
+        this.costPrice = costPrice;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
     }
 }

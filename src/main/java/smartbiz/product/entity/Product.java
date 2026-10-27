@@ -43,6 +43,12 @@ public class Product {
     @Column(name = "tax_percent", nullable = false, precision = 5, scale = 2)
     private BigDecimal taxPercent = BigDecimal.ZERO;
 
+    @Column(name = "cost_price", nullable = false, precision = 12, scale = 2)
+    private BigDecimal costPrice = BigDecimal.ZERO;
+
+    @Column(nullable = false, length = 20)
+    private String unit = "pcs";
+
     public Product() {
     }
 
@@ -123,5 +129,20 @@ public class Product {
     }
     public void setTaxPercent(BigDecimal taxPercent) {
         this.taxPercent = (taxPercent == null) ? BigDecimal.ZERO : taxPercent;
+    }
+    public BigDecimal getCostPrice() {
+        return costPrice;
+    }
+
+    public void setCostPrice(BigDecimal costPrice) {
+        this.costPrice = (costPrice == null) ? BigDecimal.ZERO : costPrice;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = (unit == null || unit.isBlank()) ? "pcs" : unit.trim();
     }
 }
