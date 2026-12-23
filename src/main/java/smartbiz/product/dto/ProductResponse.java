@@ -33,7 +33,11 @@ public class ProductResponse {
         response.setReorderLevel(product.getReorderLevel());
         response.setActive(product.isActive());
         response.setTaxPercent(product.getTaxPercent());
-        response.setCostPrice(product.getCostPrice());
+        var auth = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication();
+        boolean staff = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_STAFF".equals(a.getAuthority()));
+        response.setCostPrice(staff ? null : product.getCostPrice());
         response.setUnit(product.getUnit());
 
         if (product.getCategory() != null) {
