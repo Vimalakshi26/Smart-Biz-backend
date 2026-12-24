@@ -2,6 +2,21 @@
 
 REST API for a small business ERP: customers, products, inventory, suppliers, purchases, sales, invoices, payments, expenses, employees and reports, with role-based access and an AI assistant.
 
+## Live demo
+
+**App:** https://smart-biz-frontend-sandy.vercel.app
+
+**Frontend repository:** https://github.com/Vimalakshi26/Smart-Biz-frontend
+
+**API base URL:** https://smart-biz-backend-a2cg.onrender.com
+
+| Username | Password | Role |
+|---|---|---|
+| vimala | 12345678 | Manager |
+| ajay | 12345678 | Staff |
+
+The free server sleeps when idle, so the first login can take a few minutes. This demo uses sample data only.
+
 ## Tech stack
 Java 17, Spring Boot 4.1, Spring Data JPA, MySQL 8, Spring Security (JWT), Spring AI 2.0 with Google Gemini, OpenPDF, Swagger UI, Maven
 

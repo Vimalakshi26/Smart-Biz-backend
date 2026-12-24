@@ -1,11 +1,12 @@
 // Fills an EMPTY smart-biz database through the REST API.
 // Run with the backend started:  node seed.mjs
 const BASE = process.env.API_URL ?? "http://localhost:8080";
+const auth = {};
 
 async function api(method, path, body) {
   const res = await fetch(BASE + path, {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...auth },
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
@@ -32,6 +33,10 @@ async function assertEmpty() {
 }
 
 async function seed() {
+  const { token } = await api("POST", "/api/auth/login",
+    { username: "admin", password: process.env.ADMIN_PASSWORD });
+  auth.Authorization = `Bearer ${token}`;
+
   await assertEmpty();
 
   // Categories
